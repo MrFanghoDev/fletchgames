@@ -307,8 +307,13 @@ function passerEquipeSuivante() {
 
 function commencerPartie() {
   if (!finaliserEquipeEnCours()) return;
-  if (equipes.length < 2) {
-    const cle = modeParticipant === "equipe" ? "setupAuMoinsDeuxEquipes" : "setupAuMoinsDeuxJoueurs";
+  if (equipes.length < (jeu.minParticipants || 2)) {
+    const cle =
+      jeu.minParticipants === 3
+        ? "setupAuMoinsTroisJoueurs"
+        : modeParticipant === "equipe"
+          ? "setupAuMoinsDeuxEquipes"
+          : "setupAuMoinsDeuxJoueurs";
     document.getElementById("setup-erreur").textContent = t(currentLanguage, cle);
     return;
   }
@@ -337,12 +342,9 @@ function commencerPartie() {
 // ---- Écran de jeu --------------------------------------------------------
 
 function classementCourant() {
-  return equipes
-    .map((e) => {
-      const etat = etatsParParticipant[e.id] || {};
-      return { id: e.id, nom: e.nom, points: etat.points || 0, victoires: etat.victoires, vies: etat.vies };
-    })
-    .sort((a, b) => b.points - a.points);
+  // Même calcul que le résultat final : l'ordre affiché en cours de
+  // partie ne peut pas contredire le vainqueur annoncé (issue #3).
+  return jeu.classement(equipes, etatsParParticipant);
 }
 
 function rendreObjectif() {
@@ -656,14 +658,13 @@ async function terminerPartie() {
 }
 
 function rendreFin() {
-  const vainqueur = classementFinal.find((e) => e.rang === 1);
-  document.getElementById("fin-annonce").innerHTML = "";
+  const vainqueurs = classementFinal.filter((e) => e.rang === 1).map((e) => e.nom);
   const annonce = document.getElementById("fin-annonce");
   annonce.textContent = "";
   const strong = document.createElement("strong");
-  strong.textContent = vainqueur ? vainqueur.nom : "";
+  strong.textContent = new Intl.ListFormat(currentLanguage).format(vainqueurs);
   annonce.appendChild(strong);
-  annonce.append(` ${t(currentLanguage, "finVainqueur")}`);
+  annonce.append(` ${t(currentLanguage, vainqueurs.length > 1 ? "finExAequo" : "finVainqueur")}`);
 
   const liste = document.getElementById("fin-classement");
   liste.innerHTML = "";
@@ -679,6 +680,12 @@ function rendreFin() {
     const points = document.createElement("span");
     points.className = "points";
     points.textContent = `${entree.points} ${t(currentLanguage, "jeuPoints")}`;
+    // Ces jeux ne se gagnent pas aux points : montrer ce qui décide.
+    if (jeu.objectifVictoires !== undefined) {
+      points.textContent = `${entree.victoires}/${jeu.objectifVictoires} ${t(currentLanguage, "jeuManchesGagnees")} · ${points.textContent}`;
+    } else if (jeu.afficheVies) {
+      points.textContent = `${entree.vies} ${t(currentLanguage, "jeuVies")}`;
+    }
     ligne.append(rang, nom, points);
     liste.appendChild(ligne);
   }

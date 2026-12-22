@@ -31,6 +31,8 @@
  * manches jouées à configPartieValeur, sans passer par cette fonction
  * pour ce jeu précis.
  */
+import { classer, parPoints } from "../classement.js";
+
 export const suivezmoi = {
   id: "suivezmoi",
   nom: { fr: "Suivez-moi", en: "Follow Me" },
@@ -40,23 +42,26 @@ export const suivezmoi = {
   },
   regles: {
     fr: [
-      "Choisis le nombre de manches à jouer au début de la partie.",
+      "Il faut au moins 3 joueurs. Choisis le nombre de manches à jouer au début de la partie.",
       "Chaque manche comporte un tour par joueur : à son tour, un joueur tire une flèche de référence dans sa cible.",
       "Les autres joueurs tirent alors chacun une flèche, en essayant de se rapprocher le plus possible de cette flèche de référence.",
       "Celui qui s'en est le plus rapproché remporte le tour et marque un point pour cette manche.",
       "Celui qui a le plus de points à la fin de la manche remporte la manche.",
-      "Celui qui a remporté le plus de manches à la fin de la partie gagne.",
+      "Celui qui a remporté le plus de manches à la fin de la partie gagne -- à égalité, les joueurs sont ex æquo.",
     ],
     en: [
-      "Choose the number of rounds to play at the start of the game.",
+      "At least 3 players are needed. Choose the number of rounds to play at the start of the game.",
       "Each round has one turn per player: on their turn, a player shoots a reference arrow into their target.",
       "The other players then each shoot an arrow, trying to land as close as possible to that reference arrow.",
       "Whoever got closest wins the turn and scores a point for that round.",
       "Whoever has the most points at the end of the round wins the round.",
-      "Whoever has won the most rounds by the end of the game wins.",
+      "Whoever has won the most rounds by the end of the game wins -- players level on rounds share the win.",
     ],
   },
   modesParticipant: ["individuel"],
+  // À 2, le seul autre joueur est forcément "le plus proche" : égalité
+  // garantie à chaque manche.
+  minParticipants: 3,
   configParticipant: null,
   configPartie: {
     champ: "manches",
@@ -92,12 +97,10 @@ export const suivezmoi = {
   },
 
   classement(participants, etatsParParticipant) {
-    return participants
-      .map((p) => {
-        const etat = etatsParParticipant[p.id] || { manchesGagnees: 0 };
-        return { id: p.id, nom: p.nom, points: etat.manchesGagnees };
-      })
-      .sort((a, b) => b.points - a.points)
-      .map((entree, index) => ({ ...entree, rang: index + 1 }));
+    const entrees = participants.map((p) => {
+      const etat = etatsParParticipant[p.id] || { manchesGagnees: 0 };
+      return { id: p.id, nom: p.nom, points: etat.manchesGagnees };
+    });
+    return classer(entrees, parPoints);
   },
 };

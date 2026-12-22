@@ -17,6 +17,8 @@
  * cochées, pas de leur position visuelle, et chaque participant
  * progresse sur sa grille indépendamment des autres de toute façon.
  */
+import { classer } from "../classement.js";
+
 const GRILLE = [
   [1, 2, 3],
   [4, 5, 6],
@@ -47,12 +49,12 @@ export const bingo = {
     fr: [
       "Chacun a sa propre grille de bingo, avec les valeurs de 1 à 9.",
       "Après chaque flèche, indique sa valeur -- la case correspondante se coche sur ta grille (si elle ne l'était pas déjà).",
-      "Premier à compléter une ligne entière (horizontale, verticale ou diagonale) de sa grille gagne la partie.",
+      "Premier à compléter une ligne entière (horizontale, verticale ou diagonale) de sa grille gagne la partie -- au même tour, les joueurs sont ex æquo.",
     ],
     en: [
       "Everyone has their own bingo card, with values 1 to 9.",
       "After each arrow, enter its value -- the matching cell gets checked on your card (if not already checked).",
-      "First to complete a full line (row, column, or diagonal) on their card wins the game.",
+      "First to complete a full line (row, column, or diagonal) on their card wins the game -- in the same turn, they share the win.",
     ],
   },
   modesParticipant: ["individuel"],
@@ -88,15 +90,15 @@ export const bingo = {
   },
 
   classement(participants, etatsParParticipant) {
-    return participants
-      .map((p) => {
-        const etat = etatsParParticipant[p.id] || { points: 0, ligneComplete: false };
-        return { id: p.id, nom: p.nom, points: etat.points, ligneComplete: etat.ligneComplete };
-      })
-      .sort((a, b) => {
-        if (a.ligneComplete !== b.ligneComplete) return (b.ligneComplete ? 1 : 0) - (a.ligneComplete ? 1 : 0);
-        return b.points - a.points;
-      })
-      .map((entree, index) => ({ ...entree, rang: index + 1 }));
+    const entrees = participants.map((p) => {
+      const etat = etatsParParticipant[p.id] || { points: 0, ligneComplete: false };
+      return { id: p.id, nom: p.nom, points: etat.points, ligneComplete: etat.ligneComplete };
+    });
+    // Lignes complétées au même tour : ex æquo, quel que soit le nombre
+    // de cases cochées (tout le monde a tiré autant de flèches).
+    return classer(entrees, (a, b) => {
+      if (a.ligneComplete || b.ligneComplete) return Number(b.ligneComplete) - Number(a.ligneComplete);
+      return b.points - a.points;
+    });
   },
 };
