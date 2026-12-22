@@ -3,7 +3,7 @@
 // chargement. Même patron que fletchlog/sw.js, sans le cache de
 // tuiles OSM (pas de carte ici).
 
-const CACHE_NAME = "fletchgames-shell-v13";
+const CACHE_NAME = "fletchgames-shell-v14";
 const FICHIERS_A_METTRE_EN_CACHE = [
   "./",
   "./index.html",
@@ -36,11 +36,16 @@ self.addEventListener("install", (evenement) => {
   );
 });
 
+// Toutes les applis Fletch partagent l'adresse mrfanghodev.github.io,
+// donc le même espace de caches : le nettoyage ne doit viser QUE les
+// caches portant ce préfixe (issue #2).
+const PREFIXE_CACHE = "fletchgames-shell-";
+
 self.addEventListener("activate", (evenement) => {
   evenement.waitUntil(
     caches
       .keys()
-      .then((noms) => Promise.all(noms.filter((nom) => nom !== CACHE_NAME).map((nom) => caches.delete(nom))))
+      .then((noms) => Promise.all(noms.filter((nom) => nom.startsWith(PREFIXE_CACHE) && nom !== CACHE_NAME).map((nom) => caches.delete(nom))))
       .then(() => self.clients.claim())
   );
 });
@@ -48,8 +53,12 @@ self.addEventListener("activate", (evenement) => {
 self.addEventListener("fetch", (evenement) => {
   if (evenement.request.method !== "GET") return;
 
+  // jouer.html est demandée avec "?jeu=..." mais mise en cache sans :
+  // ignorer les paramètres pour les pages, sinon aucun jeu ne s'ouvre
+  // hors ligne (issue #2).
+  const options = { ignoreSearch: evenement.request.mode === "navigate" };
   evenement.respondWith(
-    caches.match(evenement.request).then((reponseEnCache) => {
+    caches.match(evenement.request, options).then((reponseEnCache) => {
       if (reponseEnCache) return reponseEnCache;
       return fetch(evenement.request).catch(() => {
         if (evenement.request.mode === "navigate") {
