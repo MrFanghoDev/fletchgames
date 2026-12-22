@@ -25,10 +25,13 @@
  * objectifVictoires (pas objectifPoints comme Pétanque) : la partie se
  * termine dès qu'un participant remporte 3 manches -- remporter une
  * manche = avoir eu le meilleur score ce tour-là (retour utilisateur,
- * 2026-08-24 : "3 manches gagnantes"). Le classement final, lui, se
- * fait sur le score total cumulé sur toutes les manches jouées (pas
- * sur le nombre de victoires) -- voir classement() ci-dessous.
+ * 2026-08-24 : "3 manches gagnantes"). Le classement final suit le
+ * nombre de manches gagnées, le total des points ne sert qu'à
+ * départager (décision du 2026-12-23, issue #3 -- avant, le total
+ * primait et pouvait donner la victoire à un autre joueur).
  */
+import { classer } from "../classement.js";
+
 export const triangle = {
   id: "triangle",
   nom: { fr: "Triangle", en: "Triangle" },
@@ -45,7 +48,7 @@ export const triangle = {
       "Dès qu'une flèche tombe en dehors du triangle courant, la manche s'arrête pour ce joueur.",
       "Son score pour la manche est le nombre de fois où le triangle a été redéfini.",
       "Le joueur au meilleur score remporte la manche.",
-      "Première à 3 manches gagnées remporte la partie -- le classement final se fait au score total cumulé sur toutes les manches jouées.",
+      "Le premier à 3 manches gagnées remporte la partie -- si plusieurs y arrivent en même temps, le total des points les départage.",
     ],
     en: [
       "Each player marks out a large triangle on the ground or target with a string, held by 3 stakes or markers.",
@@ -55,13 +58,14 @@ export const triangle = {
       "As soon as an arrow lands outside the current triangle, the round ends for that player.",
       "Their score for the round is the number of times the triangle was redrawn.",
       "The player with the best score wins the round.",
-      "First to 3 round wins takes the game -- the final ranking is based on total points accumulated across every round played.",
+      "First to 3 round wins takes the game -- if several players get there at the same time, total points break the tie.",
     ],
   },
   modesParticipant: ["individuel"],
   configParticipant: null,
   modeSaisie: "score-chacun-son-tour",
   objectifVictoires: 3,
+  recordParManche: true,
 
   etatInitial() {
     return { points: 0, victoires: 0 };
@@ -80,15 +84,13 @@ export const triangle = {
     return Object.values(etatsParParticipant).some((etat) => etat.victoires >= triangle.objectifVictoires);
   },
 
-  // Classement final par score total cumulé (pas par nombre de
-  // victoires) -- voir le commentaire d'en-tête.
+  // Manches gagnées d'abord, total des points pour départager -- voir le
+  // commentaire d'en-tête.
   classement(participants, etatsParParticipant) {
-    return participants
-      .map((p) => {
-        const etat = etatsParParticipant[p.id] || { points: 0, victoires: 0 };
-        return { id: p.id, nom: p.nom, points: etat.points, victoires: etat.victoires };
-      })
-      .sort((a, b) => b.points - a.points)
-      .map((entree, index) => ({ ...entree, rang: index + 1 }));
+    const entrees = participants.map((p) => {
+      const etat = etatsParParticipant[p.id] || { points: 0, victoires: 0 };
+      return { id: p.id, nom: p.nom, points: etat.points, victoires: etat.victoires };
+    });
+    return classer(entrees, (a, b) => b.victoires - a.victoires || b.points - a.points);
   },
 };

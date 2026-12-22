@@ -39,7 +39,7 @@ function presentationJeu(jeu) {
 // jeu -- regroupé par NOM (pas par id d'équipe, recomposée à chaque
 // partie, voir storage.js) : deux parties où "Julie" a joué compte
 // pour la même personne côté palmarès, même si l'id d'équipe diffère.
-function calculerStats(parties) {
+function calculerStats(parties, avecRecord) {
   const victoires = new Map();
   const participations = new Map();
   let record = null;
@@ -51,7 +51,9 @@ function calculerStats(parties) {
         victoires.set(entree.nom, (victoires.get(entree.nom) || 0) + 1);
       }
     }
-    for (const manche of partie.manches || []) {
+    // Seuls certains jeux ont des points par manche qui font un record
+    // (jeu.recordParManche) -- sinon "undefined pts", issue #3.
+    for (const manche of avecRecord ? partie.manches || [] : []) {
       if (!record || manche.points > record.points) {
         const participant = (partie.classement || []).find((p) => p.id === manche.participantId);
         record = { points: manche.points, nom: participant ? participant.nom : "?" };
@@ -134,7 +136,7 @@ async function construireCarrouselJeux() {
   conteneur.innerHTML = "";
   for (const jeu of listerJeux()) {
     const parties = await listerParties(jeu.id);
-    const stats = calculerStats(parties);
+    const stats = calculerStats(parties, jeu.recordParManche);
 
     const carte = document.createElement("button");
     carte.type = "button";

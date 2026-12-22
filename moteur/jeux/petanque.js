@@ -24,6 +24,8 @@
  * membres, pas une valeur fixe -- une équipe à 2 coéquipiers à 3
  * flèches peut marquer jusqu'à 6 points d'un coup).
  */
+import { classer, parPoints } from "../classement.js";
+
 export const petanque = {
   id: "petanque",
   nom: { fr: "Pétanque", en: "Bowls" },
@@ -76,6 +78,7 @@ export const petanque = {
   },
   modeSaisie: "vainqueur-plus-valeur",
   objectifPoints: 13,
+  recordParManche: true,
 
   // Maximum de points que CE participant peut marquer s'il gagne la
   // manche -- somme des flèches de ses coéquipiers (voir configParticipant
@@ -104,9 +107,7 @@ export const petanque = {
   },
 
   classement(participants, etatsParParticipant) {
-    return participants
-      .map((p) => ({ id: p.id, nom: p.nom, points: (etatsParParticipant[p.id] || { points: 0 }).points }))
-      .sort((a, b) => b.points - a.points)
-      .map((entree, index) => ({ ...entree, rang: index + 1 }));
+    const entrees = participants.map((p) => ({ id: p.id, nom: p.nom, points: (etatsParParticipant[p.id] || { points: 0 }).points }));
+    return classer(entrees, parPoints);
   },
 };

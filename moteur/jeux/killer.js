@@ -22,11 +22,15 @@
  * le numéro de la dernière manche à laquelle ce participant a
  * effectivement participé (encore en vie). Ça suffit à trier le
  * classement final dans le bon ordre (éliminé plus tard = mieux classé,
- * le survivant final ayant le numéro de manche le plus élevé) sans
+ * le survivant final ayant le numéro de manche le plus élevé, à
+ * égalité avec ceux éliminés à cette même dernière manche : ce sont
+ * alors les vies restantes qui départagent, issue #3) sans
  * avoir besoin d'un champ dédié "ordre d'élimination" -- même
  * mécanisme de tri par points que Pétanque/Triangle, réutilisé tel
  * quel côté jouer.js (classementCourant(), rendreFin()).
  */
+import { classer } from "../classement.js";
+
 export const killer = {
   id: "killer",
   nom: { fr: "Killer", en: "Killer" },
@@ -40,14 +44,14 @@ export const killer = {
       "À chaque manche, tous les joueurs encore en vie tirent.",
       "Le(s) joueur(s) qui a/ont le moins bien tiré perd(ent) une vie -- en cas d'égalité, plusieurs joueurs peuvent perdre une vie la même manche.",
       "Un joueur à 0 vie est éliminé et ne tire plus.",
-      "Le jeu continue jusqu'à ce qu'il ne reste qu'un seul joueur -- il remporte la partie.",
+      "Le jeu continue jusqu'à ce qu'il ne reste qu'un seul joueur -- il remporte la partie. Si les derniers sont éliminés à la même manche, ils sont ex æquo.",
     ],
     en: [
       "Each player starts the game with 3 lives.",
       "Each round, every player still alive shoots.",
       "The player(s) who shot worst lose a life -- on a tie, several players can lose a life the same round.",
       "A player at 0 lives is eliminated and stops shooting.",
-      "The game continues until only one player remains -- they win the game.",
+      "The game continues until only one player remains -- they win the game. If the last players are eliminated in the same round, they share the win.",
     ],
   },
   modesParticipant: ["individuel"],
@@ -75,12 +79,10 @@ export const killer = {
   },
 
   classement(participants, etatsParParticipant) {
-    return participants
-      .map((p) => {
-        const etat = etatsParParticipant[p.id] || { points: 0, vies: 0 };
-        return { id: p.id, nom: p.nom, points: etat.points, vies: etat.vies };
-      })
-      .sort((a, b) => b.points - a.points)
-      .map((entree, index) => ({ ...entree, rang: index + 1 }));
+    const entrees = participants.map((p) => {
+      const etat = etatsParParticipant[p.id] || { points: 0, vies: 0 };
+      return { id: p.id, nom: p.nom, points: etat.points, vies: etat.vies };
+    });
+    return classer(entrees, (a, b) => b.points - a.points || b.vies - a.vies);
   },
 };

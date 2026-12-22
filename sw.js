@@ -17,6 +17,7 @@ const FICHIERS_A_METTRE_EN_CACHE = [
   "./storage.js",
   "./accueil.js",
   "./jouer.js",
+  "./moteur/classement.js",
   "./moteur/jeux/index.js",
   "./moteur/jeux/petanque.js",
   "./moteur/jeux/triangle.js",

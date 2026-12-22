@@ -77,8 +77,15 @@ l'exemple complet) :
   finaliserManche(etat, saisie) -> etat,        // optionnel, voir "suivre-le-repere" (Suivez-moi)
   estTerminee(etatsParParticipant) -> bool,     // optionnel si jouer.js gère la fin autrement (voir Suivez-moi)
   classement(participants, etatsParParticipant) -> [{id, nom, points, rang}],
+  minParticipants,      // optionnel -- 2 par défaut (Suivez-moi : 3)
+  recordParManche,      // optionnel -- true si "record en une manche" a un sens (Pétanque, Triangle)
 }
 ```
+
+`classement()` passe TOUJOURS par `classer()` (`moteur/classement.js`,
+issue #3) : son comparateur doit renvoyer 0 pour une vraie égalité, les
+ex æquo partagent alors le rang. Il sert aussi à l'affichage en cours de
+partie, il doit donc renvoyer `vies`/`victoires` si le jeu en a.
 
 Deux `modeSaisie` câblés dans `jouer.js` pour l'instant :
 - **"vainqueur-plus-valeur"** (Pétanque) : on désigne le vainqueur de
@@ -213,10 +220,10 @@ seulement (pas d'équipe, "chaque joueur a son triangle") et
 réglage). `modeSaisie: "score-chacun-son-tour"` -- chaque participant
 saisit le nombre de fois où IL a redéfini son triangle avant de sortir
 (l'appli ne simule aucune géométrie). `objectifVictoires: 3` : la
-partie se termine dès qu'un participant a remporté 3 manches, mais le
-classement final se fait au score total cumulé sur toutes les manches
-jouées (pas au nombre de victoires) -- deux compteurs séparés dans le
-même `etat` (`points` et `victoires`).
+partie se termine dès qu'un participant a remporté 3 manches, et le
+classement suit le nombre de manches gagnées ; le total des points ne
+sert qu'à départager (décision du 2026-12-23, issue #3 -- avant, le
+total primait et désignait parfois un autre vainqueur).
 
 **Killer** (3e jeu, 2026-08-25 -- élimination progressive) : déclare
 `modesParticipant: ["individuel"]` seulement (chacun ses vies, pas
@@ -229,8 +236,10 @@ le classement final) n'est PAS un score au sens propre : c'est le
 numéro de la dernière manche à laquelle ce participant a activement
 participé (encore en vie) -- suffit à ordonner correctement (éliminé
 plus tard = mieux classé, survivant final = numéro de manche le plus
-élevé) en réutilisant tel quel le tri par points déjà en place pour
-Pétanque/Triangle. `afficheVies: true` fait afficher le nombre de vies
+élevé). **Piège (issue #3)** : le survivant et les éliminés de la
+dernière manche ont le MÊME numéro, il faut départager par `vies`,
+sinon un joueur éliminé pouvait gagner. Derniers éliminés ensemble :
+ex æquo (décision du 2026-12-23). `afficheVies: true` fait afficher le nombre de vies
 restantes dans le classement en cours de partie (au lieu des points,
 peu parlants pour ce jeu) et estompe visuellement (`.elimine`) les
 participants à 0 vie plutôt que de les retirer de la liste.

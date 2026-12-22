@@ -12,6 +12,8 @@
  * "actif" par manche (le vainqueur) mais TOUS reçoivent
  * appliquerManche (pour remettre la série des perdants à zéro).
  */
+import { classer, parPoints } from "../classement.js";
+
 export const streak = {
   id: "streak",
   nom: { fr: "Streak", en: "Streak" },
@@ -57,9 +59,7 @@ export const streak = {
   },
 
   classement(participants, etatsParParticipant) {
-    return participants
-      .map((p) => ({ id: p.id, nom: p.nom, points: (etatsParParticipant[p.id] || { points: 0 }).points }))
-      .sort((a, b) => b.points - a.points)
-      .map((entree, index) => ({ ...entree, rang: index + 1 }));
+    const entrees = participants.map((p) => ({ id: p.id, nom: p.nom, points: (etatsParParticipant[p.id] || { points: 0 }).points }));
+    return classer(entrees, parPoints);
   },
 };

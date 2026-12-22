@@ -63,6 +63,7 @@ const TRANSLATIONS = {
     setupAuMoinsUnJoueur: "Ajoute au moins un coéquipier avant de continuer.",
     setupAuMoinsDeuxEquipes: "Il faut au moins 2 équipes pour commencer.",
     setupAuMoinsDeuxJoueurs: "Il faut au moins 2 joueurs pour commencer.",
+    setupAuMoinsTroisJoueurs: "Il faut au moins 3 joueurs pour ce jeu.",
     setupSupprimerCoequipier: "Retirer",
     setupSupprimerEquipe: "Supprimer l'équipe",
     setupSupprimerJoueur: "Retirer",
@@ -84,6 +85,7 @@ const TRANSLATIONS = {
 
     finTitre: "Partie terminée !",
     finVainqueur: "remporte la partie.",
+    finExAequo: "gagnent ex æquo.",
     finNouvellePartie: "Nouvelle partie",
     finAccueil: "Retour à l'accueil",
 
@@ -173,6 +175,7 @@ const TRANSLATIONS = {
     setupAuMoinsUnJoueur: "Add at least one teammate before continuing.",
     setupAuMoinsDeuxEquipes: "At least 2 teams are needed to start.",
     setupAuMoinsDeuxJoueurs: "At least 2 players are needed to start.",
+    setupAuMoinsTroisJoueurs: "At least 3 players are needed for this game.",
     setupSupprimerCoequipier: "Remove",
     setupSupprimerEquipe: "Delete team",
     setupSupprimerJoueur: "Remove",
@@ -194,6 +197,7 @@ const TRANSLATIONS = {
 
     finTitre: "Game over!",
     finVainqueur: "wins the game.",
+    finExAequo: "share the win.",
     finNouvellePartie: "New game",
     finAccueil: "Back to home",
 
