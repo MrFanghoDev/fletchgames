@@ -474,3 +474,12 @@ suite de FletchGames** : dès qu'un fichier de `FICHIERS_A_METTRE_EN_CACHE`
 change, rebumper `CACHE_NAME` dans le même commit -- sinon toute
 modification reste invisible pour qui a déjà ouvert l'appli une fois,
 sans aucune erreur ni avertissement visible côté utilisateur.
+
+## Hors ligne : paramètres d'URL et caches partagés (issue #2, 2026-12-23)
+
+- `jouer.html` est en cache sans paramètre mais toujours demandée avec
+  `?jeu=...` : sans `ignoreSearch`, aucun jeu ne s'ouvrait hors ligne
+  (retour à l'accueil). Tester hors ligne la page d'un JEU, serveur
+  coupé, pas seulement l'accueil.
+- Les applis Fletch partagent `mrfanghodev.github.io`, donc le même
+  `caches` : ne supprimer que les caches portant `PREFIXE_CACHE`.
