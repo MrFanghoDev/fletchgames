@@ -22,8 +22,8 @@ Pour un jeu, décris les règles, la fin de partie et le cas d'égalité.
 4. Ouvre une **Pull Request** vers `main`, en expliquant le *pourquoi*
 
 À vérifier aussi : le mode hors ligne, les thèmes clair et sombre, les
-deux langues. Augmente `CACHE_NAME` dans `sw.js` dès qu'un fichier de
-l'appli change, sinon les téléphones gardent l'ancien.
+deux langues. Ajoute tout nouveau fichier de l'appli à la liste de
+`sw.js` : elle seule décide de ce qui est mis en ligne.
 
 Un jeu est un module de `moteur/jeux/`. Le [CLAUDE.md](CLAUDE.md) décrit
 ce qu'il doit contenir et les pièges déjà rencontrés.
@@ -51,9 +51,9 @@ describe the rules, how it ends and what happens on a tie.
    browser for the interface (`python3 -m http.server 8080`)
 4. Open a **Pull Request** against `main`, explaining the *why*
 
-Also check offline mode, light and dark themes, and both languages. Bump
-`CACHE_NAME` in `sw.js` whenever an app file changes, otherwise phones
-keep the old one.
+Also check offline mode, light and dark themes, and both languages. Add
+any new app file to the list in `sw.js`: it alone decides what goes
+online.
 
 A game is a module in `moteur/jeux/`. [CLAUDE.md](CLAUDE.md) (in French)
 describes what it must contain and known pitfalls.

@@ -155,6 +155,7 @@
 <script src="sw-register.js"></script>
 <script src="version.js"></script>
 <script src="storage.js"></script>
+<script src="retour.js"></script>
 <script>
   document.getElementById("footer-version").textContent = FLETCHGAMES_VERSION;
   let currentLanguage = localStorage.getItem("fletchgames_lang") || "fr";
@@ -179,11 +180,19 @@
 
   applyTranslations();
 
-  document.getElementById("bouton-reinitialiser").addEventListener("click", () => {
-    document.getElementById("confirm-overlay").hidden = false;
-  });
-  document.getElementById("confirm-annuler").addEventListener("click", () => {
-    document.getElementById("confirm-overlay").hidden = true;
+  const confirmation = document.getElementById("confirm-overlay");
+  const alignerRetour = installerRetour(() => (confirmation.hidden ? 0 : 1), () => afficherConfirmation(false));
+
+  function afficherConfirmation(visible) {
+    confirmation.hidden = !visible;
+    alignerRetour();
+  }
+
+  alignerRetour();
+  document.getElementById("bouton-reinitialiser").addEventListener("click", () => afficherConfirmation(true));
+  document.getElementById("confirm-annuler").addEventListener("click", () => afficherConfirmation(false));
+  document.addEventListener("keydown", (evenement) => {
+    if (evenement.key === "Escape" && !confirmation.hidden) afficherConfirmation(false);
   });
   document.getElementById("confirm-valider").addEventListener("click", () => {
     reinitialiserDonnees()
@@ -192,9 +201,7 @@
         console.warn("Échec de la réinitialisation :", erreur);
         afficherStatutReinitialiser("aideReinitialiserErreur", true);
       })
-      .finally(() => {
-        document.getElementById("confirm-overlay").hidden = true;
-      });
+      .finally(() => afficherConfirmation(false));
   });
 
   function afficherStatutReinitialiser(cle, estErreur) {

@@ -18,3 +18,5 @@ jobs:
         with:
           node-version: 22
       - run: node --test tests/*.test.mjs
+      # Voir un fichier oublié dans sw.js avant la release, pas pendant.
+      - run: python3 outils/preparer_site.py _site essai

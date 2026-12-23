@@ -198,7 +198,22 @@ function nomJeu() {
 
 function afficherEcran(id) {
   document.querySelectorAll(".ecran").forEach((el) => (el.hidden = el.id !== id));
+  alignerRetour();
 }
+
+// Touche Retour (voir retour.js) : mise en place et partie reviennent aux
+// règles. Rien n'est perdu : les joueurs déjà ajoutés restent, et la
+// partie se reprend. Depuis l'écran de fin, Retour quitte le jeu.
+const alignerRetour = window.installerRetour(
+  () => (["setup", "jeu", "enregistrement", "correction"].includes(etape) ? 1 : 0),
+  () => {
+    if (etape !== "setup" && etape !== "jeu") return;
+    vainqueurManche = null;
+    etape = "regles";
+    afficherEcran("ecran-regles");
+    rendreRegles();
+  }
+);
 
 // ---- Écran règles ------------------------------------------------------
 
@@ -960,6 +975,8 @@ async function init() {
   rendreRegles();
 
   document.getElementById("regles-commencer").addEventListener("click", () => {
+    // Revenu en arrière sans avoir ajouté personne : rechoisir le mode.
+    if (equipes.length === 0 && !equipeEnCours && jeu.modesParticipant.length > 1) modeParticipant = null;
     etape = "setup";
     afficherEcran("ecran-setup");
     rendreSetup();
