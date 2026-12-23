@@ -492,3 +492,18 @@ sans aucune erreur ni avertissement visible côté utilisateur.
   coupé, pas seulement l'accueil.
 - Les applis Fletch partagent `mrfanghodev.github.io`, donc le même
   `caches` : ne supprimer que les caches portant `PREFIXE_CACHE`.
+
+## Annuler, reprendre (issue #4, 2026-12-23)
+
+- `historique` (`jouer.js`) empile l'état d'avant chaque saisie. **Toute
+  nouvelle saisie doit commencer par `debuterSaisie()` et finir par
+  `acheverSaisie(terminee)`** : annulation, reprise et protection contre
+  le double appui en dépendent toutes.
+- **Tout nouveau compteur de partie doit être ajouté à `etatCourant()`
+  ET `restaurerEtat()`**, et `appliquerManche()` ne doit jamais modifier
+  `etat` sur place (l'historique partage ces objets).
+- La partie en cours est dans `localStorage` (une par jeu). Si son
+  format change, incrémenter `VERSION_PARTIE_EN_COURS` : l'ancienne est
+  alors ignorée plutôt que mal relue.
+- L'écran de fin permet aussi de corriger : le résultat enregistré est
+  alors retiré de l'historique.

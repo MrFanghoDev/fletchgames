@@ -93,6 +93,9 @@
     font-family: var(--font-mono); font-size: 1.05rem; font-weight: 700; padding: 0.75rem 0;
     border-radius: 10px; border: none; background: var(--gold); color: #1a1206; cursor: pointer;
   }
+  .reprise { background: var(--surface); border: 1px solid var(--gold); border-radius: 12px; padding: 0.9rem; margin-bottom: 1.2rem; }
+  .reprise .btn-primary { width: 100%; margin-top: 0.8rem; }
+  .reprise .saisie-titre { margin-top: 0; }
   .saisie-annuler { margin-top: 0.9rem; width: 100%; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
   /* .btn-annuler n'avait pas sa propre règle jusqu'ici -- retombait sur
      le bouton générique de theme.css (fond non défini + texte blanc,
@@ -142,6 +145,11 @@
     <p class="view-empty" id="jeu-introuvable" data-i18n="jouerJeuIntrouvable" hidden>Ce jeu n'existe pas.</p>
 
     <section class="ecran" id="ecran-regles" hidden>
+      <div class="reprise" id="reprise" hidden>
+        <p class="saisie-titre" data-i18n="repriseTitre">Une partie est en cours</p>
+        <p class="fin-annonce" id="reprise-resume"></p>
+        <button type="button" class="btn-primary" id="reprise-bouton" data-i18n="repriseBouton">Reprendre la partie</button>
+      </div>
       <ol class="regles-liste" id="regles-liste"></ol>
       <div id="regles-variantes-section" hidden>
         <h2 class="section-titre" data-i18n="reglesVariantesTitre">Variantes (facultatif)</h2>
@@ -290,11 +298,15 @@
         <div class="equipe-boutons" id="repere-boutons"></div>
         <button type="button" class="btn-primary perdant-valider" id="repere-valider" data-i18n="jeuValider">Valider</button>
       </div>
+
+      <button type="button" class="saisie-annuler" id="annuler-saisie" data-i18n="jeuAnnulerSaisie" hidden>↶ Annuler la dernière saisie</button>
     </section>
 
     <section class="ecran" id="ecran-fin" hidden>
       <p class="fin-annonce" id="fin-annonce"></p>
       <div class="fin-classement" id="fin-classement"></div>
+      <p class="setup-erreur" id="fin-erreur"></p>
+      <button type="button" class="saisie-annuler" id="fin-corriger" data-i18n="finCorriger">↶ Corriger la dernière saisie</button>
       <div class="fin-actions">
         <button type="button" class="btn-annuler" id="fin-accueil" data-i18n="finAccueil">Retour à l'accueil</button>
         <button type="button" class="btn-primary" id="fin-nouvelle-partie" data-i18n="finNouvellePartie">Nouvelle partie</button>

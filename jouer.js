@@ -73,6 +73,125 @@ let tourCourant = 0;
 let manchesJouees = 0;
 let plusProchesSelectionnes = new Set();
 
+// Annulation et reprise (issue #4) -- `historique` empile l'état d'avant
+// chaque saisie : "Annuler la dernière saisie" dépile. Le tout est
+// mémorisé à chaque étape pour survivre à un rechargement de la page.
+let historique = [];
+let partieEnregistreeId = null; // dans l'historique des parties, une fois terminée
+let ajoutEnCours = false;
+const VERSION_PARTIE_EN_COURS = 1;
+
+// Tout ce qui change au fil des saisies. `manches` ne fait que
+// s'allonger : sa longueur suffit. Les états de joueurs ne sont jamais
+// modifiés sur place (appliquerManche() renvoie un nouvel objet), une
+// copie de surface convient donc.
+function etatCourant() {
+  return {
+    etats: { ...etatsParParticipant },
+    nbManches: manches.length,
+    indexScoreCourant,
+    scoresMancheEnCours: { ...scoresMancheEnCours },
+    numeroManche,
+    tourCourant,
+    manchesJouees,
+  };
+}
+
+function restaurerEtat(etat) {
+  etatsParParticipant = { ...etat.etats };
+  manches = manches.slice(0, etat.nbManches);
+  indexScoreCourant = etat.indexScoreCourant;
+  scoresMancheEnCours = { ...etat.scoresMancheEnCours };
+  numeroManche = etat.numeroManche;
+  tourCourant = etat.tourCourant;
+  manchesJouees = etat.manchesJouees;
+  vainqueurManche = null;
+  perdantsSelectionnes = new Set();
+  plusProchesSelectionnes = new Set();
+}
+
+function memoriserPartie() {
+  sauverPartieEnCours(jeu.id, {
+    version: VERSION_PARTIE_EN_COURS,
+    modeParticipant,
+    equipes,
+    configPartieValeur,
+    manches,
+    historique,
+    etat: etatCourant(),
+  });
+}
+
+function partieAReprendre() {
+  const partie = lirePartieEnCours(jeu.id);
+  return partie && partie.version === VERSION_PARTIE_EN_COURS ? partie : null;
+}
+
+function rendreReprise() {
+  const partie = partieAReprendre();
+  document.getElementById("reprise").hidden = !partie;
+  if (!partie) return;
+  document.getElementById("reprise-resume").textContent = jeu
+    .classement(partie.equipes, partie.etat.etats)
+    .map((e) => `${e.nom} ${jeu.afficheVies ? e.vies : e.points}`)
+    .join(" · ");
+}
+
+function reprendrePartie() {
+  const partie = partieAReprendre();
+  if (!partie) return;
+  ({ modeParticipant, equipes, configPartieValeur, manches, historique } = partie);
+  restaurerEtat(partie.etat);
+  etape = "jeu";
+  afficherEcran("ecran-jeu");
+  rendreJeu();
+}
+
+// À appeler au début de chaque saisie. Renvoie false si la partie est
+// déjà finie : un double appui sur le dernier point l'enregistrait en
+// double.
+function debuterSaisie() {
+  if (etape !== "jeu") return false;
+  historique.push(etatCourant());
+  return true;
+}
+
+// À appeler à la fin de chaque saisie.
+function acheverSaisie(terminee) {
+  if (terminee) {
+    terminerPartie();
+    return;
+  }
+  memoriserPartie();
+  rendreJeu();
+}
+
+function annulerDerniereSaisie() {
+  if (etape !== "jeu" || historique.length === 0) return;
+  restaurerEtat(historique.pop());
+  memoriserPartie();
+  rendreJeu();
+}
+
+// La saisie erronée peut être celle qui a terminé la partie : retirer
+// alors aussi le résultat enregistré, sinon le palmarès resterait faux.
+async function corrigerPartieTerminee() {
+  if (etape !== "fin") return;
+  etape = "correction";
+  try {
+    if (partieEnregistreeId) await supprimerPartie(partieEnregistreeId);
+  } catch (erreur) {
+    console.warn("Correction impossible :", erreur);
+    etape = "fin";
+    document.getElementById("fin-erreur").textContent = t(currentLanguage, "finCorrectionImpossible");
+    return;
+  }
+  partieEnregistreeId = null;
+  etape = "jeu";
+  afficherEcran("ecran-jeu");
+  annulerDerniereSaisie();
+}
+
 function nomJeu() {
   return jeu.nom[currentLanguage] || jeu.nom.fr;
 }
@@ -84,6 +203,7 @@ function afficherEcran(id) {
 // ---- Écran règles ------------------------------------------------------
 
 function rendreRegles() {
+  rendreReprise();
   const liste = document.getElementById("regles-liste");
   liste.innerHTML = "";
   const regles = jeu.regles[currentLanguage] || jeu.regles.fr;
@@ -240,10 +360,28 @@ async function resoudreJoueur(nom) {
   return nouveau;
 }
 
+// Deux joueurs (ou équipes) du même nom seraient impossibles à
+// distinguer sur les boutons de saisie, et confondus au palmarès.
+function memeNom(a, b) {
+  return a.trim().toLowerCase() === b.trim().toLowerCase();
+}
+
+function joueurDejaPresent(nom) {
+  return [...equipes, ...(equipeEnCours ? [equipeEnCours] : [])].some((e) => e.joueurs.some((j) => memeNom(j.nom, nom)));
+}
+
+function signalerNomDejaPris() {
+  document.getElementById("setup-erreur").textContent = t(currentLanguage, "setupNomDejaPris");
+}
+
 function creerEquipe() {
   const champ = document.getElementById("champ-nom-equipe");
   const nom = champ.value.trim();
   if (!nom) return;
+  if (equipes.some((e) => memeNom(e.nom, nom))) {
+    signalerNomDejaPris();
+    return;
+  }
   equipeEnCours = { id: crypto.randomUUID(), nom, joueurs: [] };
   champ.value = "";
   rendreSetup();
@@ -257,11 +395,27 @@ function lireFleches(champFleches) {
   return Math.min(cfg.max, Math.max(cfg.min, fleches));
 }
 
+// Un seul ajout à la fois : l'enregistrement du joueur est asynchrone, un
+// double appui l'ajouterait deux fois.
+async function ajouterSansDoublon(ajouter) {
+  if (ajoutEnCours) return;
+  ajoutEnCours = true;
+  try {
+    await ajouter();
+  } finally {
+    ajoutEnCours = false;
+  }
+}
+
 async function ajouterCoequipier() {
   const champNom = document.getElementById("champ-nom-coequipier");
   const champFleches = document.getElementById("champ-fleches-coequipier");
   const nom = champNom.value.trim();
   if (!nom || !equipeEnCours) return;
+  if (joueurDejaPresent(nom)) {
+    signalerNomDejaPris();
+    return;
+  }
   const fleches = lireFleches(champFleches);
 
   const joueur = await resoudreJoueur(nom);
@@ -278,6 +432,10 @@ async function ajouterJoueurIndividuel() {
   const champFleches = document.getElementById("champ-fleches-joueur");
   const nom = champNom.value.trim();
   if (!nom) return;
+  if (joueurDejaPresent(nom)) {
+    signalerNomDejaPris();
+    return;
+  }
   const fleches = lireFleches(champFleches);
 
   const joueur = await resoudreJoueur(nom);
@@ -334,7 +492,10 @@ function commencerPartie() {
   tourCourant = 0;
   manchesJouees = 0;
   plusProchesSelectionnes = new Set();
+  historique = [];
+  partieEnregistreeId = null;
   etape = "jeu";
+  memoriserPartie();
   afficherEcran("ecran-jeu");
   rendreJeu();
 }
@@ -397,6 +558,8 @@ function rendreClassementJeu() {
 function rendreJeu() {
   rendreObjectif();
   rendreClassementJeu();
+  // Pendant le choix de la valeur, le bouton "Annuler" existant suffit.
+  document.getElementById("annuler-saisie").hidden = historique.length === 0 || !!vainqueurManche;
 
   const enVainqueurPlusValeur = jeu.modeSaisie === "vainqueur-plus-valeur";
   const enVainqueurSeul = jeu.modeSaisie === "vainqueur-seul";
@@ -453,16 +616,12 @@ function participantsEnVie() {
 }
 
 function enregistrerManche(points) {
+  if (!vainqueurManche || !debuterSaisie()) return;
   const participantId = vainqueurManche.id;
   manches.push({ participantId, points });
   etatsParParticipant[participantId] = jeu.appliquerManche(etatsParParticipant[participantId], { points });
   vainqueurManche = null;
-
-  if (jeu.estTerminee(etatsParParticipant)) {
-    terminerPartie();
-  } else {
-    rendreJeu();
-  }
+  acheverSaisie(jeu.estTerminee(etatsParParticipant));
 }
 
 // ---- modeSaisie "vainqueur-seul" ----------------------------------------
@@ -473,17 +632,13 @@ function enregistrerManche(points) {
 // des autres si besoin (ex. Streak : série des perdants).
 
 function enregistrerVainqueurSeul(vainqueur) {
+  if (!debuterSaisie()) return;
   for (const equipe of equipes) {
     const gagnant = equipe.id === vainqueur.id;
     manches.push({ participantId: equipe.id, gagnant });
     etatsParParticipant[equipe.id] = jeu.appliquerManche(etatsParParticipant[equipe.id], { gagnant });
   }
-
-  if (jeu.estTerminee(etatsParParticipant)) {
-    terminerPartie();
-  } else {
-    rendreJeu();
-  }
+  acheverSaisie(jeu.estTerminee(etatsParParticipant));
 }
 
 // ---- modeSaisie "score-chacun-son-tour" ---------------------------------
@@ -500,6 +655,7 @@ function rendreScoreChacun() {
 }
 
 function enregistrerScoreChacun() {
+  if (!debuterSaisie()) return;
   const participant = equipes[indexScoreCourant];
   const champ = document.getElementById("champ-score-chacun");
   let valeur = parseInt(champ.value, 10);
@@ -508,7 +664,7 @@ function enregistrerScoreChacun() {
 
   indexScoreCourant += 1;
   if (indexScoreCourant < equipes.length) {
-    rendreScoreChacun();
+    acheverSaisie(false);
     return;
   }
 
@@ -522,12 +678,7 @@ function enregistrerScoreChacun() {
 
   indexScoreCourant = 0;
   scoresMancheEnCours = {};
-
-  if (jeu.estTerminee(etatsParParticipant)) {
-    terminerPartie();
-  } else {
-    rendreJeu();
-  }
+  acheverSaisie(jeu.estTerminee(etatsParParticipant));
 }
 
 // ---- modeSaisie "perdant-de-la-manche" ----------------------------------
@@ -555,7 +706,7 @@ function rendrePerdant() {
 }
 
 function validerPerdants() {
-  if (perdantsSelectionnes.size === 0) return;
+  if (perdantsSelectionnes.size === 0 || !debuterSaisie()) return;
 
   for (const participant of participantsEnVie()) {
     const perdant = perdantsSelectionnes.has(participant.id);
@@ -568,12 +719,7 @@ function validerPerdants() {
 
   numeroManche += 1;
   perdantsSelectionnes = new Set();
-
-  if (jeu.estTerminee(etatsParParticipant)) {
-    terminerPartie();
-  } else {
-    rendreJeu();
-  }
+  acheverSaisie(jeu.estTerminee(etatsParParticipant));
 }
 
 // ---- modeSaisie "suivre-le-repere" --------------------------------------
@@ -607,7 +753,7 @@ function rendreRepere() {
 }
 
 function validerRepere() {
-  if (plusProchesSelectionnes.size === 0) return;
+  if (plusProchesSelectionnes.size === 0 || !debuterSaisie()) return;
 
   const reference = equipes[tourCourant];
   for (const participant of equipes) {
@@ -620,7 +766,7 @@ function validerRepere() {
   tourCourant += 1;
 
   if (tourCourant < equipes.length) {
-    rendreJeu();
+    acheverSaisie(false);
     return;
   }
 
@@ -635,14 +781,12 @@ function validerRepere() {
   manchesJouees += 1;
   tourCourant = 0;
 
-  if (manchesJouees >= configPartieValeur) {
-    terminerPartie();
-  } else {
-    rendreJeu();
-  }
+  acheverSaisie(manchesJouees >= configPartieValeur);
 }
 
 async function terminerPartie() {
+  // Bloque toute autre saisie pendant l'enregistrement.
+  etape = "enregistrement";
   const participants = equipes.map((e) => ({
     id: e.id,
     type: modeParticipant === "equipe" ? "equipe" : "joueur",
@@ -650,7 +794,16 @@ async function terminerPartie() {
     joueurs: e.joueurs.map((j) => (j.fleches !== undefined ? { id: j.id, nom: j.nom, fleches: j.fleches } : { id: j.id, nom: j.nom })),
   }));
   classementFinal = jeu.classement(participants, etatsParParticipant);
-  await enregistrerPartie({ jeuId: jeu.id, participants, manches, classement: classementFinal });
+  let enregistree = true;
+  try {
+    partieEnregistreeId = (await enregistrerPartie({ jeuId: jeu.id, participants, manches, classement: classementFinal })).id;
+  } catch (erreur) {
+    // Stockage plein : montrer quand même le résultat de la partie.
+    console.warn("Partie non enregistrée :", erreur);
+    enregistree = false;
+  }
+  effacerPartieEnCours(jeu.id);
+  document.getElementById("fin-erreur").textContent = enregistree ? "" : t(currentLanguage, "finNonEnregistree");
 
   etape = "fin";
   afficherEcran("ecran-fin");
@@ -697,6 +850,8 @@ function reinitialiserPourNouvellePartie() {
   equipeEnCours = null;
   etatsParParticipant = {};
   manches = [];
+  historique = [];
+  partieEnregistreeId = null;
   vainqueurManche = null;
   classementFinal = null;
   indexScoreCourant = 0;
@@ -744,7 +899,12 @@ window.setLanguage = function setLanguage(lang) {
   applyTranslations();
   if (jeu) {
     document.getElementById("jeu-titre").textContent = nomJeu();
+    // Changer de langue redessine l'écran : garder le score en cours de
+    // frappe, sinon il revenait à 0.
+    const champScore = document.getElementById("champ-score-chacun");
+    const score = champScore.value;
     rendreEcranCourant();
+    champScore.value = score;
   }
 };
 
@@ -784,10 +944,13 @@ async function init() {
   document.getElementById("mode-individuel").addEventListener("click", () => choisirMode("individuel"));
   document.getElementById("mode-equipe").addEventListener("click", () => choisirMode("equipe"));
   document.getElementById("creer-equipe").addEventListener("click", creerEquipe);
-  document.getElementById("ajouter-coequipier").addEventListener("click", ajouterCoequipier);
-  document.getElementById("ajouter-joueur").addEventListener("click", ajouterJoueurIndividuel);
+  document.getElementById("ajouter-coequipier").addEventListener("click", () => ajouterSansDoublon(ajouterCoequipier));
+  document.getElementById("ajouter-joueur").addEventListener("click", () => ajouterSansDoublon(ajouterJoueurIndividuel));
   document.getElementById("equipe-suivante").addEventListener("click", passerEquipeSuivante);
   document.getElementById("commencer-partie").addEventListener("click", commencerPartie);
+  document.getElementById("reprise-bouton").addEventListener("click", reprendrePartie);
+  document.getElementById("annuler-saisie").addEventListener("click", annulerDerniereSaisie);
+  document.getElementById("fin-corriger").addEventListener("click", corrigerPartieTerminee);
   document.getElementById("saisie-annuler").addEventListener("click", () => {
     vainqueurManche = null;
     rendreJeu();

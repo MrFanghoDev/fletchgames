@@ -151,6 +151,14 @@ async function construireCarrouselJeux() {
     historique.className = "jeu-historique-mini";
     historique.textContent = pluralisePartie(parties.length);
     carte.append(titre, presentation, historique);
+    if (lirePartieEnCours(jeu.id)) {
+      const enCours = document.createElement("p");
+      enCours.className = "stat-ligne";
+      const texte = document.createElement("strong");
+      texte.textContent = t(currentLanguage, "accueilPartieEnCours");
+      enCours.appendChild(texte);
+      carte.appendChild(enCours);
+    }
 
     ajouterStats(carte, stats);
 
