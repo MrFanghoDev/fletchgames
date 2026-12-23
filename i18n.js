@@ -13,6 +13,7 @@ const TRANSLATIONS = {
 
     siteFooterCredit: "Développé pour les Archers Libres de Fontaine-le-Port ·",
     siteFooterLicense: "Licence GPLv3",
+    siteFooterFletchapps: "Découvre les autres outils du club sur fletchapps →",
     homeFooterDevLink: "Dépôt GitHub",
 
     homeTagline: "Mini-jeux d'entraînement au tir à l'arc, sur un moteur de score commun.",
@@ -141,6 +142,7 @@ const TRANSLATIONS = {
 
     siteFooterCredit: "Built for the Les Archers Libres de Fontaine-le-Port club ·",
     siteFooterLicense: "GPLv3 License",
+    siteFooterFletchapps: "Discover the club's other tools on fletchapps →",
     homeFooterDevLink: "GitHub Repository",
 
     homeTagline: "Archery training mini-games, built on a shared scoring engine.",
