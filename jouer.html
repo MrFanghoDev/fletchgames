@@ -104,6 +104,14 @@
   .btn-annuler { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
 
   .score-chacun-form { display: flex; gap: 8px; }
+  .score-chacun-form[hidden] { display: none; }
+  .grille-saisie { max-width: 300px; margin: 0 auto; }
+  .grille-cases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .grille-cases .case {
+    aspect-ratio: 1; font-family: var(--font-mono); font-size: 1.5rem; font-weight: 700; padding: 0;
+    border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer;
+  }
+  .grille-cases .case.cochee { background: var(--gold); border-color: var(--gold); color: #1a1206; opacity: 1; cursor: default; }
   .score-chacun-form input { flex: 1; font-family: var(--font-mono); font-size: 1.3rem; text-align: center; }
   .score-chacun-form button { flex: 0 0 auto; }
 
@@ -274,6 +282,11 @@
         <div class="score-chacun-form">
           <input type="number" id="champ-score-chacun" min="0" value="0">
           <button type="button" class="btn-primary" id="score-chacun-valider" data-i18n="jeuValider">Valider</button>
+        </div>
+        <!-- Jeux à grille (Bingo) : la grille remplace le champ ci-dessus. -->
+        <div class="grille-saisie" id="grille-saisie" hidden>
+          <div class="grille-cases" id="grille-cases"></div>
+          <button type="button" class="saisie-annuler" id="grille-aucune" data-i18n="jeuAucuneCase">Aucune nouvelle case</button>
         </div>
       </div>
 

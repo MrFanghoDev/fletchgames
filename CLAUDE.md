@@ -8,10 +8,12 @@ toujours chargé automatiquement.
 
 ## Contexte en une phrase
 
-FletchGames : mini-jeux d'entraînement au tir à l'arc (score classique,
-Killer, Bingo, Streak, Pari, jeux IFAA/field comme le round Animal...),
-utilisables localement sur un seul téléphone (pas de backend, pas de
-compte), en solo ou à plusieurs joueurs qui se passent l'appareil.
+FletchGames : mini-jeux d'entraînement au tir à l'arc (Pétanque,
+Triangle, Killer, Bingo, Streak, Suivez-moi), utilisables localement sur
+un seul téléphone (pas de backend, pas de compte), à plusieurs joueurs
+qui se passent l'appareil (2 minimum, 3 pour Suivez-moi). Pas de mode
+solo, ni de « Score classique » ou de « Pari » : idées de départ jamais
+codées, ne plus les annoncer.
 Discuté dans fletchapps#3 avant tout code.
 
 ## Décisions actées avant tout code (2026-08-20, révisées le 2026-08-24)
@@ -507,3 +509,14 @@ sans aucune erreur ni avertissement visible côté utilisateur.
   alors ignorée plutôt que mal relue.
 - L'écran de fin permet aussi de corriger : le résultat enregistré est
   alors retiré de l'historique.
+
+## Grille du Bingo, tests (issue #5, 2026-12-23)
+
+- `jeu.grille` (optionnel, tableau 2D de valeurs) : en mode
+  "score-chacun-son-tour", la grille du joueur remplace le champ
+  numérique. « Aucune nouvelle case » enregistre 0, sans effet.
+- **Tests des règles** : `node --test tests/*.test.mjs` (aucune
+  dépendance, Node 22.7 ou plus récent), lancés par
+  `.github/workflows/tests.yml`. Ils couvrent `moteur/`
+  seulement, l'interface se vérifie dans un vrai navigateur. **Tout
+  nouveau jeu doit y avoir ses cas de fin de partie et d'égalité.**

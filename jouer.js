@@ -650,15 +650,38 @@ function enregistrerVainqueurSeul(vainqueur) {
 
 function rendreScoreChacun() {
   const participant = equipes[indexScoreCourant];
-  document.getElementById("score-chacun-titre").textContent = `${participant.nom} — ${t(currentLanguage, "jeuQuelScore")}`;
+  const question = t(currentLanguage, jeu.grille ? "jeuQuelleCase" : "jeuQuelScore");
+  document.getElementById("score-chacun-titre").textContent = `${participant.nom} — ${question}`;
   document.getElementById("champ-score-chacun").value = "0";
+  document.querySelector("#jeu-saisie-score-chacun .score-chacun-form").hidden = !!jeu.grille;
+  document.getElementById("grille-saisie").hidden = !jeu.grille;
+  if (jeu.grille) rendreGrilleASaisir(participant);
 }
 
-function enregistrerScoreChacun() {
+// Grille du joueur dont c'est le tour (Bingo) : une case se coche en la
+// touchant. Une case déjà cochée n'est plus cliquable.
+function rendreGrilleASaisir(participant) {
+  const { cellulesMarquees } = etatsParParticipant[participant.id];
+  const conteneur = document.getElementById("grille-cases");
+  conteneur.innerHTML = "";
+  for (const valeur of jeu.grille.flat()) {
+    const cochee = cellulesMarquees.includes(valeur);
+    const bouton = document.createElement("button");
+    bouton.type = "button";
+    bouton.className = "case";
+    bouton.classList.toggle("cochee", cochee);
+    bouton.setAttribute("aria-pressed", String(cochee));
+    bouton.disabled = cochee;
+    bouton.textContent = String(valeur);
+    bouton.addEventListener("click", () => enregistrerScoreChacun(valeur));
+    conteneur.appendChild(bouton);
+  }
+}
+
+function enregistrerScoreChacun(saisie) {
   if (!debuterSaisie()) return;
   const participant = equipes[indexScoreCourant];
-  const champ = document.getElementById("champ-score-chacun");
-  let valeur = parseInt(champ.value, 10);
+  let valeur = parseInt(saisie, 10);
   if (Number.isNaN(valeur) || valeur < 0) valeur = 0;
   scoresMancheEnCours[participant.id] = valeur;
 
@@ -955,7 +978,10 @@ async function init() {
     vainqueurManche = null;
     rendreJeu();
   });
-  document.getElementById("score-chacun-valider").addEventListener("click", enregistrerScoreChacun);
+  document.getElementById("score-chacun-valider").addEventListener("click", () => {
+    enregistrerScoreChacun(document.getElementById("champ-score-chacun").value);
+  });
+  document.getElementById("grille-aucune").addEventListener("click", () => enregistrerScoreChacun(0));
   document.getElementById("perdant-valider").addEventListener("click", validerPerdants);
   document.getElementById("repere-valider").addEventListener("click", validerRepere);
   document.getElementById("fin-accueil").addEventListener("click", () => {

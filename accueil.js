@@ -126,7 +126,7 @@ function ajouterStats(carte, stats) {
     const strong = document.createElement("strong");
     strong.textContent = nomAssidu;
     assidu.appendChild(strong);
-    assidu.append(` (${nbParties} ${t(currentLanguage, "accueilStatAssiduSuffixe")})`);
+    assidu.append(` (${pluralisePartie(nbParties)})`);
     carte.appendChild(assidu);
   }
 }
