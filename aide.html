@@ -31,7 +31,7 @@
   article.aide-section h2 { font-size: 1.1rem; margin-bottom: 0.5rem; }
   article.aide-section h3 { font-size: 0.95rem; margin: 1.25rem 0 0.4rem; color: var(--gold); }
   article.aide-section p { line-height: 1.6; font-size: 0.92rem; color: var(--text); }
-  article.aide-section ol { line-height: 1.8; font-size: 0.92rem; padding-left: 1.3rem; }
+  article.aide-section ol, .aide-section ul { line-height: 1.8; font-size: 0.92rem; padding-left: 1.3rem; }
 
   footer { margin-top: 3rem; color: var(--text-faint); font-size: 0.78rem; text-align: center; }
   footer a { color: var(--text-muted); }
@@ -106,10 +106,18 @@
       <p data-i18n="aideS2Text">Choisis un jeu dans le carrousel de l'accueil pour lancer une partie. Chaque jeu affiche d'abord ses règles.</p>
 
       <h3 data-i18n="aideS2SetupTitle">Mettre en place la partie</h3>
-      <p data-i18n="aideS2SetupText">Crée une équipe, ajoute-lui ses coéquipiers (avec leur nombre de flèches quand le jeu le demande), puis passe à l'équipe suivante. Au moins 2 équipes sont nécessaires pour commencer -- une équipe peut n'avoir qu'un seul membre. Les noms de joueurs déjà utilisés sont proposés automatiquement d'une partie à l'autre.</p>
+      <p data-i18n="aideS2SetupText">Choisis d'abord « Individuel » ou « Équipe » si le jeu propose les deux (Pétanque et Streak ; les autres se jouent en individuel). En individuel, ajoute les joueurs un par un. En équipe, crée une équipe, ajoute ses coéquipiers, puis passe à l'équipe suivante. Il faut au moins 2 joueurs ou 2 équipes, et 3 joueurs pour Suivez-moi. Les noms déjà utilisés sont proposés d'une partie à l'autre.</p>
 
       <h3 data-i18n="aideS2ScoreTitle">Compter les points</h3>
-      <p data-i18n="aideS2ScoreText">À chaque manche, désigne l'équipe qui l'a remportée puis le nombre de points marqués -- l'appli ne mesure rien elle-même, c'est un tableau de score, pas un capteur.</p>
+      <p data-i18n="aideS2ScoreText">C'est vous qui jugez les tirs : l'appli ne mesure rien, elle compte. La saisie dépend du jeu :</p>
+      <ul>
+        <li data-i18n="aideS2ScorePetanque">Pétanque : touche le gagnant de la manche, puis son nombre de points.</li>
+        <li data-i18n="aideS2ScoreTriangle">Triangle : chacun saisit son score à tour de rôle, l'appli trouve qui gagne la manche.</li>
+        <li data-i18n="aideS2ScoreKiller">Killer : touche le ou les joueurs qui ont le moins bien tiré, puis Valider.</li>
+        <li data-i18n="aideS2ScoreBingo">Bingo : chacun touche la case correspondant à sa flèche, ou « Aucune nouvelle case ».</li>
+        <li data-i18n="aideS2ScoreStreak">Streak : touche le gagnant de la manche, l'appli calcule le bonus.</li>
+        <li data-i18n="aideS2ScoreSuivezmoi">Suivez-moi : touche le ou les joueurs les plus proches de la flèche de référence, puis Valider.</li>
+      </ul>
 
       <h3 data-i18n="aideS2CorrigerTitle">Corriger ou reprendre</h3>
       <p data-i18n="aideS2CorrigerText">« Annuler la dernière saisie » revient en arrière, autant de fois que nécessaire, même après la fin de la partie. Si tu quittes en pleine partie, rouvre le jeu et touche « Reprendre la partie ». Une seule partie en cours est gardée par jeu : en commencer une autre la remplace.</p>

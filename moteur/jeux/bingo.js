@@ -48,18 +48,21 @@ export const bingo = {
   regles: {
     fr: [
       "Chacun a sa propre grille de bingo, avec les valeurs de 1 à 9.",
-      "Après chaque flèche, indique sa valeur -- la case correspondante se coche sur ta grille (si elle ne l'était pas déjà).",
+      "Après chaque flèche, touche sa valeur sur ta grille pour la cocher. Flèche ratée ou case déjà cochée : touche « Aucune nouvelle case ».",
       "Premier à compléter une ligne entière (horizontale, verticale ou diagonale) de sa grille gagne la partie -- au même tour, les joueurs sont ex æquo.",
     ],
     en: [
       "Everyone has their own bingo card, with values 1 to 9.",
-      "After each arrow, enter its value -- the matching cell gets checked on your card (if not already checked).",
+      "After each arrow, tap its value on your card to check it off. Missed, or already checked: tap \"No new cell\".",
       "First to complete a full line (row, column, or diagonal) on their card wins the game -- in the same turn, they share the win.",
     ],
   },
   modesParticipant: ["individuel"],
   configParticipant: null,
   modeSaisie: "score-chacun-son-tour",
+  // Remplace le champ numérique par la grille du joueur, à toucher
+  // (issue #5) -- voir rendreGrilleASaisir() dans jouer.js.
+  grille: GRILLE,
 
   etatInitial() {
     return { cellulesMarquees: [], ligneComplete: false, points: 0 };
