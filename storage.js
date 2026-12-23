@@ -36,6 +36,41 @@
  * de ce type pour l'instant.
  */
 
+// Date locale AAAA-MM-JJ. Pas toISOString(), qui donne la date UTC : la
+// veille entre minuit et 1 h ou 2 h en France.
+function dateDuJour() {
+  const d = new Date();
+  const deuxChiffres = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${deuxChiffres(d.getMonth() + 1)}-${deuxChiffres(d.getDate())}`;
+}
+
+// ---- Partie en cours (issue #4) ---------------------------------------
+// Une par jeu, dans localStorage et pas IndexedDB : l'écriture est
+// immédiate, donc rien n'est perdu si la page se ferme juste après une
+// saisie. Contenu décrit dans jouer.js (memoriserPartie()).
+const PREFIXE_PARTIE_EN_COURS = "fletchgames_partie_";
+
+function sauverPartieEnCours(jeuId, partie) {
+  try {
+    localStorage.setItem(PREFIXE_PARTIE_EN_COURS + jeuId, JSON.stringify(partie));
+  } catch (erreur) {
+    // Stockage plein ou refusé : la partie continue, sans reprise possible.
+    console.warn("Partie en cours non mémorisée :", erreur);
+  }
+}
+
+function lirePartieEnCours(jeuId) {
+  try {
+    return JSON.parse(localStorage.getItem(PREFIXE_PARTIE_EN_COURS + jeuId));
+  } catch {
+    return null;
+  }
+}
+
+function effacerPartieEnCours(jeuId) {
+  localStorage.removeItem(PREFIXE_PARTIE_EN_COURS + jeuId);
+}
+
 const DB_NOM = "fletchgames";
 const DB_VERSION = 1;
 
@@ -102,7 +137,7 @@ function supprimerJoueur(id) {
 function enregistrerPartie(partie) {
   const complete = {
     id: crypto.randomUUID(),
-    date: new Date().toISOString().slice(0, 10),
+    date: dateDuJour(),
     termineeLe: new Date().toISOString(),
     ...partie,
   };
@@ -117,6 +152,19 @@ function enregistrerPartie(partie) {
   );
 }
 
+// Pour corriger la saisie qui vient de terminer une partie (issue #4).
+function supprimerPartie(id) {
+  return _ouvrirDB().then(
+    (db) =>
+      new Promise((resolve, reject) => {
+        const transaction = db.transaction("parties", "readwrite");
+        transaction.objectStore("parties").delete(id);
+        transaction.oncomplete = () => resolve();
+        transaction.onerror = () => reject(transaction.error);
+      })
+  );
+}
+
 // Vide entièrement les deux stores -- retour utilisateur (aide.html,
 // section "Tes données"), un seul geste pour repartir de zéro plutôt
 // que de supprimer les joueurs un par un (supprimerJoueur ci-dessus)
@@ -124,6 +172,9 @@ function enregistrerPartie(partie) {
 // l'instant, voir CLAUDE.md). Une seule transaction sur les deux
 // stores -- soit les deux se vident, soit aucun (atomique).
 function reinitialiserDonnees() {
+  Object.keys(localStorage)
+    .filter((cle) => cle.startsWith(PREFIXE_PARTIE_EN_COURS))
+    .forEach((cle) => localStorage.removeItem(cle));
   return _ouvrirDB().then(
     (db) =>
       new Promise((resolve, reject) => {
