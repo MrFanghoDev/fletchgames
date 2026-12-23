@@ -36,7 +36,13 @@ const FICHIERS_A_METTRE_EN_CACHE = [
 
 self.addEventListener("install", (evenement) => {
   evenement.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(FICHIERS_A_METTRE_EN_CACHE)).then(() => self.skipWaiting())
+    caches
+      .open(CACHE_NAME)
+      // "reload" : sans passer par le cache du navigateur, qui pourrait
+      // rendre une page de la version précédente à côté des nouveaux
+      // fichiers (GitHub Pages autorise 10 minutes).
+      .then((cache) => cache.addAll(FICHIERS_A_METTRE_EN_CACHE.map((f) => new Request(f, { cache: "reload" }))))
+      .then(() => self.skipWaiting())
   );
 });
 
