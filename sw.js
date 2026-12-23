@@ -3,7 +3,9 @@
 // chargement. Même patron que fletchlog/sw.js, sans le cache de
 // tuiles OSM (pas de carte ici).
 
-const CACHE_NAME = "fletchgames-shell-v16";
+// Remplacé à la publication par le nom de la version (voir
+// outils/preparer_site.py) : plus rien à changer à la main ici.
+const CACHE_NAME = "fletchgames-shell-dev";
 const FICHIERS_A_METTRE_EN_CACHE = [
   "./",
   "./index.html",
@@ -15,6 +17,7 @@ const FICHIERS_A_METTRE_EN_CACHE = [
   "./sw-register.js",
   "./version.js",
   "./storage.js",
+  "./retour.js",
   "./accueil.js",
   "./jouer.js",
   "./moteur/classement.js",

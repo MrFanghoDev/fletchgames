@@ -480,11 +480,11 @@ de servir le bundle `v1` (cache-first, voir le `fetch` handler de
 `sw.js`) tant que `sw.js` lui-même n'a pas changé d'un seul octet (le
 navigateur ne redétecte une mise à jour qu'en comparant `sw.js` à
 l'ancienne version enregistrée -- pas en comparant les fichiers qu'il
-précharge). Corrigé en passant à `v2`. **Réflexe à prendre pour la
-suite de FletchGames** : dès qu'un fichier de `FICHIERS_A_METTRE_EN_CACHE`
-change, rebumper `CACHE_NAME` dans le même commit -- sinon toute
-modification reste invisible pour qui a déjà ouvert l'appli une fois,
-sans aucune erreur ni avertissement visible côté utilisateur.
+précharge). Corrigé en passant à `v2`. **Réglé pour de bon le
+2026-12-23** : `outils/preparer_site.py` donne au cache le nom de la
+version à la publication, plus rien à changer à la main. **Tout nouveau
+fichier de l'appli doit être ajouté à `FICHIERS_A_METTRE_EN_CACHE`** : le
+reste du dépôt n'est plus publié. La CI échoue en cas d'oubli.
 
 ## Hors ligne : paramètres d'URL et caches partagés (issue #2, 2026-12-23)
 
@@ -520,3 +520,11 @@ sans aucune erreur ni avertissement visible côté utilisateur.
   `.github/workflows/tests.yml`. Ils couvrent `moteur/`
   seulement, l'interface se vérifie dans un vrai navigateur. **Tout
   nouveau jeu doit y avoir ses cas de fin de partie et d'égalité.**
+
+## Touche Retour (2026-12-23)
+
+Tout passe par `afficherEcran()`, qui aligne l'historique (`retour.js`).
+Changer `etape` AVANT de l'appeler, et l'appeler dans la foulée du geste :
+Chrome saute les étapes ajoutées sans geste. Ce piège ne se voit ni en
+headless ni avec `driver.back()` : tester dans un Chromium affiché, avec
+une vraie touche (voir le CLAUDE.md de FletchLog).

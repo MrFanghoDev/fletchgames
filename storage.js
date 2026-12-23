@@ -87,7 +87,12 @@ function _ouvrirDB() {
         parties.createIndex("jeuId", "jeuId");
       }
     };
-    requete.onsuccess = () => resolve(requete.result);
+    requete.onsuccess = () => {
+      // Sans ça, un onglet resté ouvert bloquerait la prochaine montée
+      // de DB_VERSION dans tous les autres.
+      requete.result.onversionchange = () => requete.result.close();
+      resolve(requete.result);
+    };
     requete.onerror = () => reject(requete.error);
   });
 }
