@@ -1,5 +1,9 @@
 # FletchGames
 
+[![Ouvrir l'appli](https://img.shields.io/badge/GitHub%20Pages-Ouvrir%20l%27appli-d1a13d?logo=github)](https://mrfanghodev.github.io/fletchgames/)
+
+**[Ouvrir l'appli](https://mrfanghodev.github.io/fletchgames/) / [Open the app](https://mrfanghodev.github.io/fletchgames/)**
+
 Mini-jeux d'entraînement au tir à l'arc, à plusieurs sur un seul
 téléphone : Pétanque, Triangle, Killer, Bingo, Streak et Suivez-moi.
 Vous jugez les tirs, l'appli compte les points.
@@ -16,8 +20,7 @@ Projet frère de [fletchapps](https://github.com/MrFanghoDev/fletchapps),
 
 ## Statut
 
-Utilisable : **[ouvrir l'appli](https://mrfanghodev.github.io/fletchgames/)**.
-Voir les [Releases](https://github.com/MrFanghoDev/fletchgames/releases)
+Utilisable. Voir les [Releases](https://github.com/MrFanghoDev/fletchgames/releases)
 pour l'historique des versions, et les
 [Issues](https://github.com/MrFanghoDev/fletchgames/issues) pour la suite.
 
