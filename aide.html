@@ -88,7 +88,7 @@
 
     <article class="aide-section" id="s1">
       <h2 data-i18n="aideS1Title">Installer FletchGames</h2>
-      <p data-i18n="aideS1Text">FletchGames est une Progressive Web App (PWA) : elle s'installe comme une vraie appli, sans passer par un store.</p>
+      <p data-i18n="aideS1Text">FletchGames s'installe depuis le navigateur, sans passer par un magasin d'applications.</p>
 
       <h3 data-i18n="aideS1AndroidTitle">Sur Android (Chrome)</h3>
       <ol>
@@ -96,6 +96,16 @@
         <li data-i18n="aideS1AndroidLi2">Menu ⋮ (en haut à droite) → "Installer l'application" (ou "Ajouter à l'écran d'accueil").</li>
         <li data-i18n="aideS1AndroidLi3">Confirme -- une icône FletchGames apparaît sur ton écran d'accueil.</li>
       </ol>
+
+      <h3 data-i18n="aideS1IphoneTitle">Sur iPhone (Safari)</h3>
+      <p data-i18n="aideS1IphoneAvant">Fais-le avant de commencer à jouer : l'appli installée et Safari gardent chacun leurs propres données. Ce que tu as noté dans Safari n'apparaît pas dans l'appli installée.</p>
+      <ol>
+        <li data-i18n="aideS1IphoneLi1">Ouvre FletchGames dans Safari.</li>
+        <li data-i18n="aideS1IphoneLi2">Touche le bouton Partager (un carré avec une flèche vers le haut). Selon ta version d'iOS, il est rangé derrière le bouton ⋯.</li>
+        <li data-i18n="aideS1IphoneLi3">Choisis « Sur l'écran d'accueil », puis « Ajouter ». Si on te propose d'ouvrir le site comme une app web, laisse cette option activée.</li>
+        <li data-i18n="aideS1IphoneLi4">Ouvre ensuite toujours FletchGames depuis cette icône.</li>
+      </ol>
+      <p data-i18n="aideS1IphoneNote">FletchGames est surtout essayé sur Android. Si quelque chose ne marche pas sur ton iPhone, signale-le : lien « Dépôt GitHub » en bas de l'accueil.</p>
 
       <h3 data-i18n="aideS1OfflineTitle">Fonctionnement hors connexion</h3>
       <p data-i18n="aideS1OfflineText">Une fois ouverte au moins une fois, l'appli continue de fonctionner sans réseau -- pratique sur un pas de tir.</p>
@@ -121,11 +131,20 @@
 
       <h3 data-i18n="aideS2CorrigerTitle">Corriger ou reprendre</h3>
       <p data-i18n="aideS2CorrigerText">« Annuler la dernière saisie » revient en arrière, autant de fois que nécessaire, même après la fin de la partie. Si tu quittes en pleine partie, rouvre le jeu et touche « Reprendre la partie ». Une seule partie en cours est gardée par jeu : en commencer une autre la remplace.</p>
+
+      <h3 data-i18n="aideS2ResultatsTitle">Voir les résultats</h3>
+      <p data-i18n="aideS2ResultatsText">Sur l'accueil, chaque jeu affiche le nombre de parties jouées, le palmarès et, selon le jeu, le record en une manche. Seules les parties terminées comptent.</p>
     </article>
 
     <article class="aide-section" id="s3">
       <h2 data-i18n="aideS3Title">Tes données restent sur ton téléphone</h2>
-      <p data-i18n="aideS3Text">FletchGames ne dépend d'aucun serveur : les joueurs et l'historique des parties sont stockés localement sur cet appareil, dans ce navigateur -- rien n'est envoyé ni partagé.</p>
+      <p data-i18n="aideS3Text">Rien n'est envoyé sur un serveur : les joueurs et l'historique des parties restent sur ce téléphone. Il n'y a pas encore d'export : changer de téléphone fait repartir de zéro.</p>
+      <h3 data-i18n="aideS3PerdreTitle">Ce qui peut effacer l'historique</h3>
+      <ul>
+        <li data-i18n="aideS3PerdreLi1">Désinstaller l'appli, ou effacer les données de ton navigateur.</li>
+        <li data-i18n="aideS3PerdreLi2">Sur iPhone, utiliser FletchGames dans Safari sans l'installer : Safari peut effacer les données d'un site que tu n'as pas ouvert depuis un moment.</li>
+        <li data-i18n="aideS3PerdreLi3">Le bouton « Réinitialiser mes données » ci-dessous, sans retour possible.</li>
+      </ul>
       <div class="reinitialiser-actions">
         <button type="button" class="btn-supprimer" id="bouton-reinitialiser" data-i18n="aideReinitialiserTitre">Réinitialiser mes données</button>
       </div>

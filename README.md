@@ -26,13 +26,16 @@ pour l'historique des versions, et les
 
 ## Ce que c'est
 
-Une Progressive Web App (PWA) installable sur téléphone Android, qui
-fonctionne hors connexion une fois ouverte. Pas de compte, pas de
+Une Progressive Web App (PWA) installable sur téléphone, qui fonctionne
+hors connexion une fois ouverte. Pas de compte, pas de
 serveur : les joueurs et l'historique des parties restent sur
 l'appareil. Il n'y a pas encore d'export : changer de téléphone fait
 perdre l'historique.
 
 Il faut au moins 2 joueurs, 3 pour Suivez-moi.
+
+[Installer l'appli et garder ses données](https://mrfanghodev.github.io/fletchgames/aide.html)
+(Android et iPhone ; essayée surtout sur Android).
 
 ## Faire tourner en local
 
